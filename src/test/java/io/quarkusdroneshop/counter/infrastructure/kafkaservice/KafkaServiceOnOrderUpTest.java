@@ -9,12 +9,12 @@ import io.quarkusdroneshop.counter.domain.valueobjects.TicketUp;
 import io.quarkusdroneshop.counter.infrastructure.OrderServiceMock;
 import io.quarkusdroneshop.infrastructure.OrderService;
 import io.quarkusdroneshop.counter.domain.TestUtil;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.Test;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.concurrent.TimeUnit;
@@ -33,8 +33,8 @@ public class KafkaServiceOnOrderUpTest implements QuarkusTestProfile {
     OrderService orderService;
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     /**
      * Verify that the appropriate method is called on OrderService when a TicketUp is received
@@ -46,7 +46,7 @@ public class KafkaServiceOnOrderUpTest implements QuarkusTestProfile {
     // public void testOrderUp() {
 
     //     TicketUp orderTicketUp = TestUtil.stubOrderTicketUp();
-    //     InMemorySource<TicketUp> ordersUp = connector.source(ORDERS_UP);
+    //     TestIncoming<TicketUp> ordersUp = connector.source(ORDERS_UP);
     //     ordersUp.send(orderTicketUp);
     //     await().atLeast(2, TimeUnit.SECONDS);
     //     verify(orderService, times(1)).onOrderUp(any(TicketUp.class));
