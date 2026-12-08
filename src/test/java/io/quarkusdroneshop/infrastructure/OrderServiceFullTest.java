@@ -8,11 +8,11 @@ import io.quarkusdroneshop.counter.domain.commands.PlaceOrderCommand;
 import io.quarkusdroneshop.counter.domain.valueobjects.OrderEventResult;
 import io.quarkusdroneshop.counter.domain.valueobjects.TicketUp;
 import io.quarkusdroneshop.counter.domain.valueobjects.OrderUpdate;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.Test;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -30,8 +30,8 @@ public class OrderServiceFullTest {
     OrderRepository orderRepository;
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     @Test
     @TestTransaction
@@ -165,7 +165,7 @@ public class OrderServiceFullTest {
 
     @Test
     public void testSendOrderUpdate() {
-        InMemorySink<Object> sink = connector.sink("web-updates");
+        TestOutgoing<Object> sink = connector.sink("web-updates");
         OrderUpdate update = new OrderUpdate("o1", "i1", "Taro", Item.QDC_A101, LineItemStatus.FULFILLED, "Worker");
         assertDoesNotThrow(() -> orderService.sendOrderUpdate(update));
     }

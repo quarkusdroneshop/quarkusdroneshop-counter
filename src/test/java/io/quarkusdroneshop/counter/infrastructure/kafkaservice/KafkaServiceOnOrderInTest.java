@@ -6,12 +6,12 @@ import io.quarkus.test.junit.mockito.InjectSpy;
 import io.quarkusdroneshop.counter.domain.commands.PlaceOrderCommand;
 import io.quarkusdroneshop.infrastructure.OrderService;
 import io.quarkusdroneshop.counter.domain.TestUtil;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.Test;
 
-import jakarta.enterprise.inject.Any;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.concurrent.TimeUnit;
@@ -32,8 +32,8 @@ public class KafkaServiceOnOrderInTest {
     OrderService orderService;
 
     @Inject
-    @Any
-    InMemoryConnector connector;
+    @Connector("smallrye-testing")
+    TestingConnector connector;
 
     /**
      * Verify that the appropriate method is called on OrderService when a PlaceOrderCommand is received
@@ -45,7 +45,7 @@ public class KafkaServiceOnOrderInTest {
     // public void testOrderIn() {
 
     //     PlaceOrderCommand placeOrderCommand = TestUtil.stubPlaceOrderCommand();
-    //     InMemorySource<PlaceOrderCommand> ordersIn = connector.source(ORDERS_IN);
+    //     TestIncoming<PlaceOrderCommand> ordersIn = connector.source(ORDERS_IN);
     //     ordersIn.send(placeOrderCommand);
     //     await().atLeast(2, TimeUnit.SECONDS);
     //     verify(orderService, times(1)).onOrderIn(any(PlaceOrderCommand.class));
