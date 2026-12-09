@@ -47,6 +47,9 @@ kind: API
 metadata:
   name: kafka-asite-qdca10-in
   description: "Kafka トピック: qdca10-in（QDCA10への注文指示）"
+  tags:
+    - kafka
+    - kafka-topic
   annotations:
     backstage.io/kubernetes-cluster: a-cluster
     openmetadata/explore-url: "http://openmetadata-openmetadata.apps.cluster-8gdqh.8gdqh.sandbox2204.opentlc.com/topic/external-shop-cluster-kafka-asite%3A9094.qdca10-in/schema"
@@ -92,6 +95,9 @@ kind: API
 metadata:
   name: kafka-asite-qdca10pro-in
   description: "Kafka トピック: qdca10pro-in（QDCA10Proへの注文指示）"
+  tags:
+    - kafka
+    - kafka-topic
   annotations:
     backstage.io/kubernetes-cluster: a-cluster
     openmetadata/explore-url: "http://openmetadata-openmetadata.apps.cluster-8gdqh.8gdqh.sandbox2204.opentlc.com/topic/external-shop-cluster-kafka-asite%3A9094.qdca10pro-in/schema"
@@ -137,6 +143,9 @@ kind: API
 metadata:
   name: kafka-asite-web-updates
   description: "Kafka トピック: web-updates（注文ステータス更新）"
+  tags:
+    - kafka
+    - kafka-topic
   annotations:
     backstage.io/kubernetes-cluster: a-cluster
     openmetadata/explore-url: "http://openmetadata-openmetadata.apps.cluster-8gdqh.8gdqh.sandbox2204.opentlc.com/topic/external-shop-cluster-kafka-asite%3A9094.web-updates/schema"
