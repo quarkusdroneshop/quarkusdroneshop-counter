@@ -26,6 +26,10 @@ public class CommandItem {
     @com.fasterxml.jackson.annotation.JsonProperty("extraSeconds")
     private int extraSeconds;
 
+    /** 見積り画面で選んだオプション部品。生産管理が在庫の引き当てに使う。 */
+    @com.fasterxml.jackson.annotation.JsonProperty("partIds")
+    private java.util.List<String> partIds;
+
     public CommandItem(String itemId, Item item, String name, BigDecimal price) {
         this.itemId = itemId != null ? itemId : UUID.randomUUID().toString();
         this.item = item;
@@ -90,4 +94,8 @@ public class CommandItem {
         return extraSeconds;
     }
 
+
+    public java.util.List<String> getPartIds() {
+        return partIds == null ? java.util.List.of() : partIds;
+    }
 }

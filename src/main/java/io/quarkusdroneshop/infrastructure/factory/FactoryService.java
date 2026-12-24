@@ -109,7 +109,8 @@ public class FactoryService {
             line.assemblyLine = assemblyLine;
             lines.add(line);
             requestLines.add(Map.of("lineItemId", line.lineItemId, "item", line.item,
-                    "extraSeconds", items.get(i).getExtraSeconds()));
+                    "extraSeconds", items.get(i).getExtraSeconds(),
+                    "partIds", items.get(i).getPartIds()));
         }
     }
 
