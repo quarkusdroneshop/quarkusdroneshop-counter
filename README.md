@@ -86,8 +86,8 @@ docker run -i --network="host" \
 
 | 向き | トピック |
 | --- | --- |
-| 受信 | `cmd-production-order-reply`、`dataproduct-production-plan`、`dataproduct-process-progress`、`dataproduct-production-result` (それぞれ `.dlq` に退避) |
-| 送信 | `cmd-production-order`、`orders-up`、`eighty-six`、`dataproduct-order-tracking`、`web-updates` |
+| 受信 | `response-production-order`、`dataproduct-production-plan`、`dataproduct-process-progress`、`dataproduct-production-result` (それぞれ `.dlq` に退避) |
+| 送信 | `request-production-order`、`orders-up`、`eighty-six`、`dataproduct-order-tracking`、`web-updates` |
 
 - API: `GET /api/orders/{orderId}`、`GET /api/orders/{orderId}/timeline` (無効のときは 404)。認証はないので、外部に公開しないでください。
 - スキーマ: `src/main/resources/avro/`。アプリは登録しません。

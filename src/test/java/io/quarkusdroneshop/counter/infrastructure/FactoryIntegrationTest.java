@@ -66,7 +66,7 @@ public class FactoryIntegrationTest {
 
         place();
         relay.flush();
-        GenericRecord command = (GenericRecord) sent(avro, "cmd-production-order").get(0);
+        GenericRecord command = (GenericRecord) sent(avro, "request-production-order").get(0);
         assertEquals(orderId, command.get("orderId").toString());
         assertEquals(2, ((List<?>) command.get("lines")).size());
 
@@ -115,10 +115,10 @@ public class FactoryIntegrationTest {
         await().until(() -> {
             factory.resendUnanswered();
             relay.flush();
-            return !sent(avro, "cmd-production-order").isEmpty();
+            return !sent(avro, "request-production-order").isEmpty();
         });
 
-        GenericData.Record reply = record("cmd-production-order-reply");
+        GenericData.Record reply = record("response-production-order");
         reply.put("eventId", UUID.randomUUID().toString());
         reply.put("orderId", orderId);
         reply.put("result", "REJECTED");
