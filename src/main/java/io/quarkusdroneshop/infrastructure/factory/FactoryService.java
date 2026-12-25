@@ -83,6 +83,7 @@ public class FactoryService {
         request.put("requestedAt", placedAt.toEpochMilli());
         request.put("promisedDueAt", command.getPromisedDueAt());
         request.put("deliveryOption", command.getDeliveryOption() == null ? "NORMAL" : command.getDeliveryOption());
+        request.put("audience", command.isAudience());
         request.put("lines", requestLines);
 
         FactoryOrder order = new FactoryOrder();
@@ -291,9 +292,16 @@ public class FactoryService {
             update.put("lineState", line.state.name());
             update.put("process", line.process);
             update.put("dueAt", due);
+            update.put("promisedDueAt", promisedDueAt(order));
             update.put("simulated", line.simulated);
             enqueue("web-updates", order.orderId, "JSON", json(update));
         }
+    }
+
+    /** 受注時に画面で答えた納期。指定のない注文は null。 */
+    private Long promisedDueAt(FactoryOrder order) {
+        tools.jackson.databind.JsonNode value = mapper.readTree(order.requestPayload).get("promisedDueAt");
+        return value == null || value.isNull() ? null : value.asLong();
     }
 
     static String deliveryStatus(OrderStage stage) {
