@@ -78,7 +78,7 @@ public class FactoryService {
         Instant placedAt = saved.getTimestamp();
 
         Map<String, Object> request = new LinkedHashMap<>();
-        request.put("eventId", eventId("cmd-po", command.getId()));
+        request.put("eventId", eventId("request-po", command.getId()));
         request.put("orderId", command.getId());
         request.put("requestedAt", placedAt.toEpochMilli());
         request.put("promisedDueAt", command.getPromisedDueAt());
@@ -95,7 +95,7 @@ public class FactoryService {
         lines.forEach(line -> line.persist());
 
         record(eventId("received", order.orderId), order.orderId, placedAt, "ORDER_RECEIVED", null);
-        enqueue("cmd-production-order", order.orderId, "AVRO", order.requestPayload);
+        enqueue("request-production-order", order.orderId, "AVRO", order.requestPayload);
         publish(order, lines);
     }
 
@@ -214,7 +214,7 @@ public class FactoryService {
         List<FactoryOrder> orders = FactoryOrder.list("replied = false and lastSentAt < ?1", before);
         for (FactoryOrder order : orders) {
             order.lastSentAt = Instant.now();
-            enqueue("cmd-production-order", order.orderId, "AVRO", order.requestPayload);
+            enqueue("request-production-order", order.orderId, "AVRO", order.requestPayload);
         }
     }
 
