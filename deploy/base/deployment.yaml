@@ -50,6 +50,8 @@ spec:
               valueFrom: { configMapKeyRef: { name: droneshop-config, key: APICURIO_REGISTRY_URL, optional: true } }
             - name: FACTORY_REGISTRY_URL
               valueFrom: { configMapKeyRef: { name: droneshop-config, key: FACTORY_REGISTRY_URL, optional: true } }
+            - name: BACKOFFICE_REGISTRY_URL
+              valueFrom: { configMapKeyRef: { name: droneshop-config, key: BACKOFFICE_REGISTRY_URL, optional: true } }
           livenessProbe:
             httpGet: { path: /q/health/live, port: 8080 }
             initialDelaySeconds: 15
