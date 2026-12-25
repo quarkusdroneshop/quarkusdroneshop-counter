@@ -41,6 +41,10 @@ patches:
           -Dquarkus.profile=prod
           -Dmp.messaging.incoming.orders-in.enabled=false
           -Dmp.messaging.incoming.orders-up.enabled=false
+          -Dmp.messaging.incoming.production-order-reply.enabled=false
+          -Dmp.messaging.incoming.production-plan.enabled=false
+          -Dmp.messaging.incoming.process-progress.enabled=false
+          -Dmp.messaging.incoming.production-result.enabled=false
           -Dmp.messaging.outgoing.web-updates.topic=web-updates-candidate
       # %prod. が付いた設定は、普通の環境変数より優先されるので、_PROD_ の形で、上書きする
       - op: add
