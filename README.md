@@ -1,9 +1,9 @@
 # quarkusdroneshop-counter
 
-Quarkus ベースの注文調整マイクロサービス。Web サービスから受け取った注文を PostgreSQL に記録し、QDCA10・QDCA10Pro の各ドリンク製造マイクロサービスへルーティングします。製造完了イベントを受け取り、Web サービスへ結果を通知します。
+Quarkus ベースの注文調整マイクロサービス。Web サービスから受け取った注文を PostgreSQL に記録し、QDCA10・QDCA10Pro の組立サービスへは OrderEvents 経由で伝わります。製造完了イベントを受け取り、Web サービスへ結果を通知します。
 
 - **バージョン**: 5.2.1
-- **Quarkus**: 3.36.3
+- **Quarkus**: 4.0.1
 
 ## アーキテクチャ
 
@@ -92,6 +92,7 @@ docker run -i --network="host" \
 - API: `GET /api/orders/{orderId}`、`GET /api/orders/{orderId}/timeline` (無効のときは 404)。認証はないので、外部に公開しないでください。
 - スキーマ: `src/main/resources/avro/`。アプリは登録しません。
 - レプリカは 1 の前提です。
+- ほかのクラスタから届くメッセージは、発行元の Apicurio でスキーマを読みます。`FACTORY_REGISTRY_URL` (工場) と `BACKOFFICE_REGISTRY_URL` (生産管理の返事、生産計画、生産実績) で指定します。指定しなければ `APICURIO_REGISTRY_URL` を使います。
 
 有効にする前に必要なこと:
 
