@@ -132,6 +132,34 @@ public class FactoryIntegrationTest {
         assertEquals(1, sent(json, "eighty-six").size());
     }
 
+    @Test
+    void resubmitResendsOnlyUnfinishedOrders() throws IOException {
+        TestOutgoing<String> json = connector.sink("factory-json");
+        TestOutgoing<GenericRecord> avro = connector.sink("factory-avro");
+        place();
+        relay.flush();
+        json.clear();
+        avro.clear();
+
+        factory.onResubmit("r1", orderId);
+        factory.onResubmit("r2", "no-such-order");
+        relay.flush();
+        assertEquals(1, sent(avro, "request-production-order").size());
+        List<String> replies = sent(json, "orders-resubmit-reply").stream().map(Object::toString).toList();
+        assertTrue(replies.stream().anyMatch(r -> r.contains("RESENT")));
+        assertTrue(replies.stream().anyMatch(r -> r.contains("NOT_FOUND")));
+
+        factory.onResult(result(first, "WO-1", 1, false));
+        factory.onResult(result(second, "WO-2", 1, false));
+        relay.flush();
+        json.clear();
+        avro.clear();
+        factory.onResubmit("r3", orderId);
+        relay.flush();
+        assertTrue(sent(avro, "request-production-order").isEmpty());
+        assertTrue(sent(json, "orders-resubmit-reply").get(0).toString().contains("COMPLETED"));
+    }
+
     /** 受信チャンネルの配線と、web が送る追加項目の読み取り。 */
     @Test
     void messagesArriveThroughTheChannels() throws IOException {

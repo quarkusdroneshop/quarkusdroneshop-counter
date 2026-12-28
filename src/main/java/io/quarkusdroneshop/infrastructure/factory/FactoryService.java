@@ -3,6 +3,7 @@ package io.quarkusdroneshop.infrastructure.factory;
 import tools.jackson.databind.ObjectMapper;
 import io.quarkusdroneshop.counter.domain.Item;
 import io.quarkusdroneshop.counter.domain.LineItem;
+import io.quarkusdroneshop.counter.domain.LineItemStatus;
 import io.quarkusdroneshop.counter.domain.OrderRecord;
 import io.quarkusdroneshop.counter.domain.OrderRepository;
 import io.quarkusdroneshop.counter.domain.OrderStatus;
@@ -216,6 +217,35 @@ public class FactoryService {
             order.lastSentAt = Instant.now();
             enqueue("request-production-order", order.orderId, "AVRO", order.requestPayload);
         }
+    }
+
+    /**
+     * 本社 (homeoffice) からの再投入の依頼。counter の記録を確かめ、未完了の注文だけ、元の生産指示を送り直す。
+     * 生産管理は同じ注文を作り直さない (受付の結果を返すだけ) ので、二重には製造しない。
+     * 結果は orders-resubmit-reply で返す (result: RESENT / COMPLETED / CANCELLED / NOT_FOUND)。
+     */
+    @Transactional
+    public void onResubmit(String requestId, String orderId) {
+        OrderRecord record = orderRepository.findById(orderId);
+        FactoryOrder order = record == null ? null : lock(orderId);
+        String result;
+        if (record == null) {
+            result = "NOT_FOUND";
+        } else if (record.getLineItems().stream().allMatch(li -> li.getLineItemStatus() == LineItemStatus.CANCELLED)) {
+            result = "CANCELLED";
+        } else if (record.getLineItems().stream().allMatch(li -> li.getLineItemStatus() == LineItemStatus.FULFILLED
+                || li.getLineItemStatus() == LineItemStatus.CANCELLED)) {
+            result = "COMPLETED";
+        } else if (order == null) {
+            result = "NOT_FOUND";
+        } else {
+            order.lastSentAt = Instant.now();
+            enqueue("request-production-order", orderId, "AVRO", order.requestPayload);
+            record(eventId("resubmit", requestId), orderId, Instant.now(), "RESUBMITTED", null);
+            result = "RESENT";
+        }
+        enqueue("orders-resubmit-reply", orderId, "JSON",
+                json(Map.of("requestId", requestId, "orderId", orderId, "result", result)));
     }
 
     /** 出荷完了から一定時間が過ぎた注文を、配送完了にする (模擬の配送)。 */

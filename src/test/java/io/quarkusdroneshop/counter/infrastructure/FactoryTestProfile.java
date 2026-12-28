@@ -17,7 +17,7 @@ public class FactoryTestProfile implements QuarkusTestProfile {
         config.put("droneshop.factory.delivery-after", "0s");
         config.put("droneshop.factory.resend-after", "0s");
         for (String in : List.of("orders-in", "orders-up", "production-order-reply", "production-plan",
-                "process-progress", "production-result")) {
+                "process-progress", "production-result", "resubmit-request")) {
             config.putAll(TestingConnector.switchIncomingChannelsToTesting(in));
         }
         for (String out : List.of("web-updates", "factory-json", "factory-avro")) {
