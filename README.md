@@ -28,6 +28,17 @@ OrderEvents (`orders-in` を読む Flink ジョブ) が `ORDER_PLACED` として
 | orders-up | `dataproduct-order-events` | `dataproduct-order-events` (Avro、Apicurio) | 受信 |
 | web-updates | `web-updates` | `web-updates` | 送信 |
 
+## 失敗した注文の再投入
+
+本社 (homeoffice) の「失敗した注文」画面からの依頼を受け付けます。工場連携 (`DRONESHOP_FACTORY_ENABLED=true`) が有効なときだけ購読します。
+
+| 向き | トピック | 経路 |
+|---|---|---|
+| 受信 | `request-resubmit-order` | C → B → A と MirrorMaker 2 で複製されて届く。古い依頼は読み直さない |
+| 返事 | `orders-resubmit-reply` | A から本社へ複製される |
+
+トピックと複製の定義は、`quarkusdroneshop-ansible/openshift/factory-demo/` にあります。
+
 ## ローカル開発
 
 ```shell
