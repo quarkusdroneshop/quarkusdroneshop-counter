@@ -147,7 +147,10 @@ public class OrderService {
                     ticketUp.getMadeBy()
                 ));
             }
-            break;
+            // 対象の明細は 1 つだけ
+            if (li.getItemId() != null) {
+                break;
+            }
         }
 
         // Order 状態も更新（変更があったときのみ）
